@@ -1,0 +1,27 @@
+PODS:
+  - bleez_native (1.0.0)
+  - Flutter (1.0.0)
+  - flutter_secure_storage (6.0.0):
+    - Flutter
+
+DEPENDENCIES:
+  - bleez_native (from `../native`)
+  - Flutter (from `Flutter`)
+  - flutter_secure_storage (from `.symlinks/plugins/flutter_secure_storage/ios`)
+
+EXTERNAL SOURCES:
+  bleez_native:
+    :path: "../native"
+  Flutter:
+    :path: Flutter
+  flutter_secure_storage:
+    :path: ".symlinks/plugins/flutter_secure_storage/ios"
+
+SPEC CHECKSUMS:
+  bleez_native: 92abfe379c97aa91c6d1b29f7d07cfd7cce61e5e
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  flutter_secure_storage: d33dac7ae2ea08509be337e775f6b59f1ff45f12
+
+PODFILE CHECKSUM: a8049925e7102ba00ebc53a27ae3616a00ccfd65
+
+COCOAPODS: 1.16.2

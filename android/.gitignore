@@ -1,0 +1,33 @@
+# Secrets: NEVER commit these
+key.properties
+**/key.properties
+*.jks
+*.keystore
+.env
+google-services.json
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.iml
+
+# IDE
+.idea/
+.vscode/
+
+# C++ build output
+cmake-build-*/
+*.o
+*.exe**/.cxx/
