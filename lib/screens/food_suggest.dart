@@ -260,6 +260,9 @@ class _CloseRingPageState extends State<CloseRingPage> {
         title: const Text('Food Suggestions',
             style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         backgroundColor: Colors.transparent,
+        // Transparent app bars make Flutter pick white status bar icons,
+        // which vanish on the light background.
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         actions: [

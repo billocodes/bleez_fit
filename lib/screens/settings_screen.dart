@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../services/prefs_service.dart';
 import '../theme.dart';
@@ -131,6 +132,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('Settings',
             style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.3)),
         backgroundColor: Colors.transparent,
+        // Transparent app bars make Flutter pick white status bar icons,
+        // which vanish on the light background.
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
