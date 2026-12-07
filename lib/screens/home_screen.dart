@@ -23,7 +23,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   DailyGoals? _goals;
   List<FoodLog> _foods = [];
-  bool _demoSnack = false; // DEMO: long-press the nudge banner to force Snack Detective
   List<WaterLog> _waters = [];
   List<Supplement> _supplementDefs = [];
   List<SupplementLog> _supplements = [];
@@ -173,28 +172,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 20),
                 _anim(
                   3,
-                  GestureDetector(
-                    onLongPress: () {
-                      // turn off, then on again, so it can be re-triggered after answering
-                      setState(() => _demoSnack = false);
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) setState(() => _demoSnack = true);
-                      });
-                    },
-                    child: NudgeBanner(
+                  NudgeBanner(
                       caloriesRemaining:
                       (goals.calories - _calories).clamp(0, double.infinity),
                       proteinRemaining:
                       (goals.proteinG - _protein).clamp(0, double.infinity),
                       calorieGoal: goals.calories,
-                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
                 // Snack Detective: asks about extra food between meals
                 // (feedback from Iroda Xasanova; AI-assisted).
                 SnackCheck(
-                  force: _demoSnack,
                   lastLogged: _foods.isEmpty
                       ? null
                       : _foods

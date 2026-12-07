@@ -21,16 +21,7 @@ class SnackCheck extends StatefulWidget {
   /// Called after a snack was saved so the home screen can reload.
   final VoidCallback onLogged;
 
-  /// DEMO ONLY: when true the card shows regardless of time of day / last log.
-  /// Triggered by a long-press on the nudge banner. Remove after the demo.
-  final bool force;
-
-  const SnackCheck({
-    super.key,
-    required this.lastLogged,
-    required this.onLogged,
-    this.force = false,
-  });
+  const SnackCheck({super.key, required this.lastLogged, required this.onLogged});
 
   @override
   State<SnackCheck> createState() => _SnackCheckState();
@@ -67,12 +58,6 @@ class _SnackCheckState extends State<SnackCheck> {
     _loadHidden();
   }
 
-  @override
-  void didUpdateWidget(SnackCheck old) {
-    super.didUpdateWidget(old);
-    // demo switch turned on again: forget the previous answer and show the question
-    if (widget.force && !old.force) setState(() => _reply = null);
-  }
 
   Future<void> _loadHidden() async {
     final raw = await DbService.instance.getKv(_kvKey);
@@ -137,7 +122,7 @@ class _SnackCheckState extends State<SnackCheck> {
         key: const ValueKey('reply'),
         child: Text(_reply!, style: _body),
       );
-    } else if (!widget.force && (_hidden || !_timeToAsk)) {
+    } else if (_hidden || !_timeToAsk) {
       content = const SizedBox.shrink(key: ValueKey('none'));
     } else {
       content = _card(key: const ValueKey('ask'), child: _question());
