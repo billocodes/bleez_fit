@@ -407,9 +407,9 @@ Taken on the iPhone 18 Pro simulator. The sleep history is demo data.
 |---|---|---|
 | <img src="screenshots/03-sleep-stats.png" width="220"> | <img src="screenshots/04-sleep-history.png" width="220"> | <img src="screenshots/05-add-a-night.png" width="220"> |
 
-| Settings |
-|---|
-| <img src="screenshots/07-settings.png" width="220"> |
+| Settings | Snack Detective (new) |
+|---|---|
+| <img src="screenshots/07-settings.png" width="220"> | <img src="screenshots/08-snack-detective.png" width="220"> |
 
 ---
 

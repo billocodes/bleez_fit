@@ -71,10 +71,7 @@ class _CookModePageState extends State<CookModePage> {
     _pages.dispose();
     // Leave messy-hands mode so the rest of the app isn't stuck sideways.
     // (Change this if your app locks to a different orientation elsewhere.)
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     super.dispose();
   }
 
@@ -128,6 +125,26 @@ class _CookModePageState extends State<CookModePage> {
       HapticFeedback.heavyImpact();
       SystemSound.play(SystemSoundType.alert);
       await Future.delayed(const Duration(milliseconds: 450));
+    }
+  }
+
+  bool _pagesHooked = false;
+
+  /// Follows the PageView position itself: _settledPage changes only when the
+  /// pager has fully arrived on a page (position is a whole number). This is
+  /// what lets the side column collapse AFTER the slide, never during it.
+  /// AI-assisted (Claude).
+  void _syncSettled() {
+    if (!_pages.hasClients) return;
+    final pos = _pages.position;
+    if (!pos.hasPixels || !pos.hasContentDimensions) return;
+    final p = _pages.page;
+    if (p == null) return;
+    final r = p.roundToDouble();
+    if ((p - r).abs() > 0.001) return; // still sliding
+    final settled = r.toInt();
+    if (settled != _settledPage && mounted) {
+      setState(() => _settledPage = settled);
     }
   }
 
@@ -185,10 +202,10 @@ class _CookModePageState extends State<CookModePage> {
         DeviceOrientation.landscapeLeft,
         DeviceOrientation.landscapeRight,
       ]
-          : const [
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ],
+          // portraitUp only: iPhones do not support upside-down, and asking for it
+          // made iOS reject the change ("None of the requested orientations are
+          // supported"), leaving the app stuck sideways. AI-assisted (Claude).
+          : const [DeviceOrientation.portraitUp],
     );
     HapticFeedback.mediumImpact();
   }
@@ -232,6 +249,10 @@ class _CookModePageState extends State<CookModePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_pagesHooked) {
+      _pagesHooked = true;
+      _pages.addListener(_syncSettled);
+    }
     return Scaffold(
       body: SafeArea(
         // messy-hands mode: the Next/Back column keeps its own small margin
@@ -239,16 +260,24 @@ class _CookModePageState extends State<CookModePage> {
         right: !_big,
         child: _error != null || _guide == null
             ? _buildError()
-            : Row(
+            : Stack(
+          children: [
+            Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(
-                    right: (_big && _settledPage == _pageCount - 1) ? 24 : 0),
+                padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    _buildTopBar(),
+                    // AnimatedSize: the top bar shrinks away smoothly on the Done page
+                    // instead of making the layout jump. AI-assisted (Claude).
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      alignment: Alignment.topCenter,
+                      child: _buildTopBar(),
+                    ),
                     Expanded(
                       child: NotificationListener<ScrollEndNotification>(
                         onNotification: _onPagesScrollEnd,
@@ -274,8 +303,19 @@ class _CookModePageState extends State<CookModePage> {
                 ),
               ),
             ),
-            // Right column: Next (big, on top) and Back (below it).
-            _big ? _buildNavColumn() : const SizedBox.shrink(),
+            // Constant-width placeholder: the PageView never changes width, so
+            // the slide to the Done page can't misalign. The real buttons are
+            // drawn on top (below) and grow over the page area.
+            _big ? const SizedBox(width: _navW) : const SizedBox.shrink(),
+          ],
+        ),
+            if (_big)
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: _buildNavColumn(),
+              ),
           ],
         ),
       ),
@@ -368,6 +408,9 @@ class _CookModePageState extends State<CookModePage> {
 
   /// One segmented pill: green = where you are, grey = what's left.
   Widget _buildTopBarBig() {
+    // On the Done page the green "Done" bar and the three dots are removed
+    // (the page has its own buttons). AI-assisted (Claude).
+    if (_page == _pageCount - 1) return const SizedBox.shrink();
     final fraction = (_page / (_pageCount - 1)).clamp(0.0, 1.0);
     final onSteps = _page > 0 && _page < _pageCount - 1;
     final left = onSteps ? _stepCount - _page : 0;
@@ -386,8 +429,13 @@ class _CookModePageState extends State<CookModePage> {
         child: LayoutBuilder(
           builder: (context, c) {
             // the green part never gets too small for its label
+            // The menu button (48 px) sits at the right end of the same Row, so the
+            // green part must leave room for it. On the Done page the bar was 100%
+            // wide and overflowed by 48 px (the glitch after the last step).
+            // Fix written with AI assistance (Claude).
+            final maxGreen = c.maxWidth - 48;
             final target =
-            (fraction * c.maxWidth).clamp(c.maxWidth * 0.3, c.maxWidth);
+            (fraction * c.maxWidth).clamp(c.maxWidth * 0.3, maxGreen);
             return Container(
               decoration: BoxDecoration(
                 color: Colors.black.withOpacity(0.08),
@@ -1207,7 +1255,8 @@ class _CookModePageState extends State<CookModePage> {
   Widget _buildDonePageBig() {
     final s = widget.suggestion;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 0, 12),
+      // right side stays free: the Finish button grows into the buttons there
+      padding: EdgeInsets.fromLTRB(20, 14, _expandedNavW - _navW, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1256,37 +1305,6 @@ class _CookModePageState extends State<CookModePage> {
                       _macro('${s.carbsG.round()}g', 'carbs', AppColors.carbs),
                       _macro('${s.fatG.round()}g', 'fat', AppColors.fat),
                     ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 20),
-          Expanded(
-            flex: 4,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    style: _bigPrimary,
-                    child: const Text('Log this meal',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 26)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  flex: 2,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context, false),
-                    style: _bigSecondary,
-                    child: const Text('Close without logging',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 20)),
                   ),
                 ),
               ],
@@ -1397,7 +1415,7 @@ class _CookModePageState extends State<CookModePage> {
   Widget _buildBottomBar() {
     final last = _page == _pageCount - 1;
     final label =
-    _page == 0 ? 'Start cooking' : (_page == _pageCount - 2 ? 'Finish' : 'Next');
+    _page == 0 ? 'Start cooking' : (_page >= _pageCount - 2 ? 'Finish' : 'Next');
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
@@ -1438,62 +1456,89 @@ class _CookModePageState extends State<CookModePage> {
   /// Messy-hands mode right column: Next (big, on top) and Back (below it, as
   /// tall as the timer band). Hidden on the last page, which has its own buttons.
   /// Keeps a small margin from the right edge, not the big system inset.
+  static const double _navW = 196;
+
+  /// Width of the button column on the Done page (Finish grows into this).
+  double get _expandedNavW => MediaQuery.of(context).size.width * 0.42;
+
+  /// Messy-hands mode right column. On steps: Next (big) and Back. On the Done
+  /// page the SAME two buttons grow wider and change into "Log this meal" and
+  /// "Close without logging", so the Finish button transitions into the bigger
+  /// button instead of the layout jumping. AI-assisted (Claude).
   Widget _buildNavColumn() {
-    final last = _settledPage == _pageCount - 1;
-    final onSteps = _page > 0 && _page != _pageCount - 1;
+    final last = _page == _pageCount - 1;
+    final showBack = _page > 0;
     final label = _page == 0
         ? 'Start cooking'
-        : (_page == _pageCount - 2 ? 'Finish' : 'Next');
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 250),
+        : (_page >= _pageCount - 2 ? 'Finish' : 'Next');
+    const dur = Duration(milliseconds: 380);
+    return AnimatedContainer(
+      duration: dur,
       curve: Curves.easeOutCubic,
-      alignment: Alignment.centerRight,
-      child: last
-          ? const SizedBox.shrink()
-          : SizedBox(
-        width: 196,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 24, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => _go(_page + 1),
-                  style: _bigPrimary,
+      width: last ? _expandedNavW : _navW,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 24, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: last
+                    ? () => Navigator.pop(context, true)
+                    : () => _go(_page + 1),
+                style: _bigPrimary,
+                // same blur + slide change animation as the old Start/Next button
+                child: BlurSwitcher(
+                  valueKey: last ? 'log' : label,
+                  blur: 5,
+                  slide: 0.5,
+                  child: last
+                      ? const Text('Log this meal',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 26))
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.arrow_forward_rounded, size: 56),
+                            const SizedBox(height: 8),
+                            Text(label,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 24)),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+            if (showBack) ...[
+              const SizedBox(height: 14),
+              AnimatedContainer(
+                duration: dur,
+                curve: Curves.easeOutCubic,
+                height: last ? _bandH() * 1.4 : _bandH(),
+                child: OutlinedButton(
+                  onPressed: last
+                      ? () => Navigator.pop(context, false)
+                      : () => _go(_page - 1),
+                  style: _bigSecondary,
                   child: BlurSwitcher(
-                    valueKey: label,
+                    valueKey: last ? 'close' : 'back',
                     blur: 5,
                     slide: 0.5,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.arrow_forward_rounded, size: 56),
-                        const SizedBox(height: 8),
-                        Text(label,
+                    child: last
+                        ? const Text('Close without logging',
                             textAlign: TextAlign.center,
-                            maxLines: 2,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 24)),
-                      ],
-                    ),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 20))
+                        : const Icon(Icons.arrow_back_rounded, size: 48),
                   ),
                 ),
               ),
-              if (onSteps) ...[
-                const SizedBox(height: 14),
-                SizedBox(
-                  height: _bandH(),
-                  child: OutlinedButton(
-                    onPressed: () => _go(_page - 1),
-                    style: _bigSecondary,
-                    child: const Icon(Icons.arrow_back_rounded, size: 48),
-                  ),
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );

@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../services/db_service.dart';
 import '../theme.dart';
+import 'blur_animations.dart';
 import 'quick_add.dart';
 
 // Added after classmate feedback (Iroda Xasanova, 260323): "check whether the
 // user ate or drank any additional food between meals". Written with AI
-// assistance (Claude); the idea, wiring and testing are mine.
+// assistance (Claude).
 
-/// A playful "Snack Detective" card. If a while has passed since the last
+/// A playful "Snack Detective" card, styled like the other home cards. If a while has passed since the last
 /// logged food, it asks whether any sneaky snacks or sips happened in between.
 /// One tap logs the snack (so the day's total stays honest), "Nope, clean!"
 /// hides the card for a few hours.
@@ -20,7 +21,16 @@ class SnackCheck extends StatefulWidget {
   /// Called after a snack was saved so the home screen can reload.
   final VoidCallback onLogged;
 
-  const SnackCheck({super.key, required this.lastLogged, required this.onLogged});
+  /// DEMO ONLY: when true the card shows regardless of time of day / last log.
+  /// Triggered by a long-press on the nudge banner. Remove after the demo.
+  final bool force;
+
+  const SnackCheck({
+    super.key,
+    required this.lastLogged,
+    required this.onLogged,
+    this.force = false,
+  });
 
   @override
   State<SnackCheck> createState() => _SnackCheckState();
@@ -55,6 +65,13 @@ class _SnackCheckState extends State<SnackCheck> {
   void initState() {
     super.initState();
     _loadHidden();
+  }
+
+  @override
+  void didUpdateWidget(SnackCheck old) {
+    super.didUpdateWidget(old);
+    // demo switch turned on again: forget the previous answer and show the question
+    if (widget.force && !old.force) setState(() => _reply = null);
   }
 
   Future<void> _loadHidden() async {
@@ -112,50 +129,78 @@ class _SnackCheckState extends State<SnackCheck> {
 
   @override
   Widget build(BuildContext context) {
-    if (_reply != null) return _card(Text(_reply!, style: _body));
-    if (_hidden || !_timeToAsk) return const SizedBox.shrink();
-
-    return _card(Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('🕵️ Snack Detective', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-        const SizedBox(height: 4),
-        const Text(
-          'Psst... any sneaky bites or sips since your last meal? '
-          'Tap it to log it, no judgement.',
-          style: _body,
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final s in _snacks)
-              ActionChip(
-                label: Text('${s.emoji} ${s.label}'),
-                onPressed: () => _logSnack(s),
-              ),
-            ActionChip(label: const Text('➕ Something else'), onPressed: _other),
-            ActionChip(
-              label: const Text('😇 Nope, clean!'),
-              backgroundColor: AppColors.good.withOpacity(0.35),
-              onPressed: _clean,
-            ),
-          ],
-        ),
-      ],
-    ));
+    // Same blur + slide animation as the rest of the app: BlurFadeIn on first
+    // appearance, BlurSwitcher when the card changes between question and reply.
+    final Widget content;
+    if (_reply != null) {
+      content = _card(
+        key: const ValueKey('reply'),
+        child: Text(_reply!, style: _body),
+      );
+    } else if (!widget.force && (_hidden || !_timeToAsk)) {
+      content = const SizedBox.shrink(key: ValueKey('none'));
+    } else {
+      content = _card(key: const ValueKey('ask'), child: _question());
+    }
+    return BlurFadeIn(child: BlurSwitcher(alignment: Alignment.topCenter, child: content));
   }
 
-  static const _body = TextStyle(fontSize: 13.5, color: Colors.black87);
+  Widget _question() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.search_rounded, color: AppColors.primary, size: 22),
+              const SizedBox(width: 8),
+              const Text('Snack Detective',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Psst... any sneaky bites or sips since your last meal? Tap it to log it.',
+            style: _body,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in _snacks)
+                _pill('${s.emoji} ${s.label}', () => _logSnack(s)),
+              _pill('+ Something else', _other),
+              _pill('Nope, clean!', _clean, color: AppColors.good.withOpacity(0.35)),
+            ],
+          ),
+        ],
+      );
 
-  Widget _card(Widget child) => Container(
+  Widget _pill(String text, VoidCallback onTap, {Color? color}) => Material(
+        color: color ?? Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Text(text,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      );
+
+  static const _body = TextStyle(fontSize: 13.5, height: 1.35);
+
+  // Same look as the other home cards (macro card): card color, radius 22.
+  Widget _card({required Key key, required Widget child}) => Container(
+        key: key,
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 20),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.warn.withOpacity(0.22),
-          borderRadius: BorderRadius.circular(18),
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white.withOpacity(0.06)),
         ),
         child: child,
       );
