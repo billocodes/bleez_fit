@@ -29,6 +29,7 @@ The app's "brain" is a **C++17 engine** in [`native/`](native/). It works out ca
 - [C++ concepts used](#c-concepts-used)
 - [Screenshots](#screenshots)
 - [Acknowledgements](#acknowledgements)
+- [Future improvements](#future-improvements)
 
 ---
 
@@ -126,7 +127,7 @@ bleez_fit/
 ├── native/                      # C++17 engine
 │   ├── bleez_ffi.h/.cpp         # plain C functions (bf_*) that the app calls
 │   ├── main.cpp                 # console program (menu) for testing and the demo
-│   ├── food_data.h/.cpp         # structs, enums, bit flags; 60 foods and 108 recipes
+│   ├── food_data.h/.cpp         # structs, enums, bit flags; 72 foods and 118 recipes
 │   ├── text_utils.h/.cpp        # cleanText, editDistance (2D array), splitBy
 │   ├── kitchen.h/.cpp           # tool and diet flags, profile file
 │   ├── pantry.h/.cpp            # pantry text → grams of each food
@@ -420,3 +421,10 @@ Taken on the iPhone 18 Pro simulator. The sleep history is demo data.
 - **AI estimates in the app:** Groq API (`openai/gpt-oss-120b` for text, `qwen/qwen3.8-27b` for photos).
 - **Flutter packages:** listed in [`pubspec.yaml`](pubspec.yaml).
 - **AI tools used while writing the code:** I used AI agents when I could not connect flutter with c++ and for other minor errors.
+- **Classmate feedback:** Iroda Xasanova (260323, C3) suggested four changes. Three are built: more recipes and fridge items (12 new foods, 10 new recipes; nutrition from USDA FoodData Central), a playful "Snack Detective" card that asks about extra food between meals (`lib/widgets/snack_check.dart`), and a fix for the glitch after the last step in messy-hands mode (`lib/screens/cook_mode_page.dart`, `_settledPage`). These parts were written with AI assistance (Claude) and are marked with comments in the code.
+
+---
+
+## Future improvements
+
+- **Water reminder** (suggested by Iroda Xasanova): a gentle notification to drink water during the day. Not built yet; the water log already exists, so the reminder would reuse it.

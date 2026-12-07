@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/blur_animations.dart';
 import '../widgets/macro_progress.dart';
 import '../widgets/nudge_banner.dart';
+import '../widgets/snack_check.dart';
 import '../widgets/supplement_ui.dart';
 import '../widgets/app_tour.dart';
 import 'stats_screen.dart';
@@ -180,6 +181,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                // Snack Detective: asks about extra food between meals
+                // (feedback from Iroda Xasanova; AI-assisted).
+                SnackCheck(
+                  lastLogged: _foods.isEmpty
+                      ? null
+                      : _foods
+                          .map((f) => f.timestamp)
+                          .reduce((a, b) => a.isAfter(b) ? a : b),
+                  onLogged: _load,
+                ),
                 _anim(
                   4,
                   _buildWeightCard(

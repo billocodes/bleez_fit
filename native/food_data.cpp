@@ -64,7 +64,25 @@ const Food FOODS[NUM_FOODS] = {
         {"protein powder", 380, 75.0,  8.0,  5.0, AVOID_DAIRY,    30, false},
         {"tomato paste",    82,  4.3, 19.0,  0.5, 0,              30, false},
         {"cream cheese",   342,  6.2,  4.1, 34.0, AVOID_DAIRY,    30, false},
-        {"parmesan",       431, 38.0,  4.1, 29.0, AVOID_DAIRY,    30, false}
+        {"parmesan",       431, 38.0,  4.1, 29.0, AVOID_DAIRY,    30, false},
+        // ---- Added after classmate feedback (Iroda Xasanova): more fridge items. ----
+        // Per-100 g values from USDA FoodData Central (SR Legacy): cabbage raw (FDC 169975),
+        // zucchini raw (169291), eggplant raw (169228), green peas boiled (170420), pumpkin raw
+        // (168448), mozzarella whole milk (170845); cauliflower raw, bulgur cooked, Medjool dates,
+        // sardines canned in oil (drained), lemon without peel and beets boiled are the matching
+        // SR Legacy entries. Written with AI assistance (Claude).
+        {"cabbage",         25,  1.3,  5.8,  0.1, 0,             150, false},
+        {"zucchini",        17,  1.2,  3.1,  0.3, 0,             200, false},
+        {"eggplant",        25,  1.0,  5.9,  0.2, 0,             250, false},
+        {"green peas",      84,  5.4, 15.6,  0.2, 0,             100, false},
+        {"cauliflower",     25,  1.9,  5.0,  0.3, 0,             200, false},
+        {"pumpkin",         26,  1.0,  6.5,  0.1, 0,             200, false},
+        {"mozzarella",     300, 22.2,  2.2, 22.4, AVOID_DAIRY,   100, false},
+        {"bulgur",          83,  3.1, 18.6,  0.2, AVOID_GLUTEN,  150, false},
+        {"dates",          277,  1.8, 75.0,  0.2, 0,              40, false},
+        {"sardines",       208, 24.6,  0.0, 11.5, AVOID_FISH,    100, false},
+        {"lemon",           29,  1.1,  9.3,  0.3, 0,              60, false},
+        {"beets",           44,  1.7, 10.0,  0.2, 0,             150, false}
 };
 
 // Ingredient grams are for the WHOLE recipe; nutrition is divided by servings.
@@ -418,7 +436,40 @@ const Recipe RECIPES[] = {
                 {{SALMON,250},{BROCCOLI,150},{POTATOES,300},{SOY_SAUCE,15}}},
         {"Microwave Veggie Omelette", 1, TOOL_MICROWAVE, "Breakfast", 5,
                 "Whisk the eggs in a microwave-safe bowl.;Stir in the chopped pepper, mushrooms and cheese.;Microwave for 90 seconds, then check and add a little more time if still wet.", 4,
-                {{EGGS,150},{BELL_PEPPER,40},{MUSHROOMS,40},{CHEESE,30}}}
+                {{EGGS,150},{BELL_PEPPER,40},{MUSHROOMS,40},{CHEESE,30}}},
+
+        // ---- Added after classmate feedback (Iroda Xasanova): more recipes. ----
+        // They use the new foods above. Written with AI assistance (Claude).
+        {"Zucchini Cheese Scramble", 2, TOOL_STOVE, "Breakfast", 15,
+                "Slice the zucchini and chop the onion.;Heat the oil in a pan and cook the zucchini and onion for 5 minutes until soft.;Beat the eggs, pour them into the pan and stir for 3 minutes.;Sprinkle in the mozzarella, cook for 1 minute until it melts, then serve.", 5,
+                {{EGGS,200},{ZUCCHINI,250},{ONION,60},{MOZZARELLA,40},{OLIVE_OIL,10}}},
+        {"Cabbage & Beef Stew", 3, TOOL_STOVE, "Eastern European", 45,
+                "Chop the onion, grate the carrots, cube the potatoes and shred the cabbage.;Brown the beef with the onion in the oil for 6 minutes, breaking it up.;Stir in the tomato paste and the carrots and cook for 2 minutes.;Add the potatoes, the cabbage and enough water to half cover everything.;Cover and simmer for 25 minutes until the potatoes are soft, then season and serve.", 7,
+                {{GROUND_BEEF,300},{CABBAGE,450},{POTATOES,300},{CARROTS,100},{ONION,100},{TOMATO_PASTE,30},{OLIVE_OIL,10}}},
+        {"Eggplant Mozzarella Bake", 2, TOOL_OVEN, "Italian", 40,
+                "Heat the oven to 200 C and slice the eggplant into rounds.;Brush the slices with oil and bake for 15 minutes, turning once.;Mix the tomato paste with a splash of water and the crushed garlic.;Layer the eggplant with the sauce and the mozzarella in a dish and add the parmesan.;Bake for 12 minutes until the cheese is golden and bubbling.", 6,
+                {{EGGPLANT,400},{MOZZARELLA,100},{TOMATO_PASTE,40},{GARLIC,10},{OLIVE_OIL,20},{PARMESAN,20}}},
+        {"Pumpkin & Lentil Soup", 3, TOOL_STOVE, "Warm & Cozy", 35,
+                "Boil the lentils in water for 20 minutes until tender, then drain.;Cube the pumpkin and soften it with the sliced onion in the oil for 6 minutes.;Add the garlic, the lentils and some water, then simmer for 15 minutes.;Mash or blend roughly and serve hot.", 5,
+                {{PUMPKIN,450},{LENTILS,300},{ONION,100},{GARLIC,10},{OLIVE_OIL,15}}},
+        {"Bulgur Chickpea Salad", 2, TOOL_STOVE, "Middle Eastern", 25,
+                "Cook the bulgur following the pack instructions, about 12 minutes, then let it cool.;Drain the chickpeas and dice the cucumber, the tomatoes and the onion.;Mix everything with the lemon juice and the olive oil.;Season with salt and pepper and serve.", 7,
+                {{BULGUR,300},{CHICKPEAS,250},{CUCUMBER,150},{TOMATOES,150},{LEMON,40},{OLIVE_OIL,20},{ONION,40}}},
+        {"Cauliflower Chickpea Curry", 3, TOOL_STOVE, "Indian-inspired", 35,
+                "Cook the rice following the pack instructions, about 15 minutes.;Chop the onion and the garlic and soften them in the oil for 5 minutes.;Stir in the tomato paste, the cauliflower florets and a cup of water.;Add the chickpeas, cover and simmer for 15 minutes until the cauliflower is tender.;Season with salt and serve over the rice.", 7,
+                {{CAULIFLOWER,450},{CHICKPEAS,300},{TOMATO_PASTE,40},{ONION,120},{GARLIC,15},{OLIVE_OIL,15},{RICE,450}}},
+        {"Sardine & Lemon Pasta", 2, TOOL_STOVE, "Italian", 20,
+                "Cook the pasta following the pack instructions, about 10 minutes, then drain.;Warm the oil in a pan and cook the garlic for 1 minute.;Add the sardines and the spinach and stir for 2 minutes until the spinach wilts.;Toss in the pasta and the lemon juice and serve.", 6,
+                {{PASTA,300},{SARDINES,120},{GARLIC,10},{LEMON,30},{OLIVE_OIL,15},{SPINACH,60}}},
+        {"Date & Oat Power Bowl", 1, TOOL_MICROWAVE, "Breakfast", 5,
+                "Mix the oats and the milk in a large microwave-safe bowl.;Microwave for 2 minutes and stir.;Microwave for 1 minute more.;Chop the dates and the banana, stir them in and top with the peanut butter.", 5,
+                {{OATS,60},{MILK,250},{DATES,40},{PEANUT_BUTTER,20},{BANANA,100}}},
+        {"Peas & Egg Fried Rice", 2, TOOL_STOVE, "Asian-inspired", 20,
+                "Dice the carrots and the onion.;Heat the oil in a large pan and fry the carrots and the onion for 4 minutes.;Push them aside, pour in the beaten eggs and stir for 2 minutes until just set.;Add the cooked rice, the peas and the soy sauce and stir-fry for 4 minutes until hot.", 7,
+                {{RICE,400},{EGGS,150},{GREEN_PEAS,100},{CARROTS,80},{SOY_SAUCE,20},{OLIVE_OIL,10},{ONION,50}}},
+        {"Beet & Yogurt Salad", 2, 0, "Light", 10,
+                "Dice the ready-cooked beets and put them in a bowl.;Stir the yogurt with the crushed garlic and the lemon juice.;Spoon the yogurt over the beets, drizzle with the oil and scatter the nuts on top.", 6,
+                {{BEETS,300},{GREEK_YOGURT,200},{GARLIC,5},{LEMON,20},{OLIVE_OIL,10},{NUTS,30}}}
 };
 const int NUM_RECIPES = sizeof(RECIPES) / sizeof(RECIPES[0]);
 
@@ -441,6 +492,11 @@ const Alias ALIASES[] = {
         {"oranges","orange"}, {"mangoes","mango"}, {"pineapples","pineapple"},
         {"cucumbers","cucumber"}, {"lettuces","lettuce"}, {"chilli","chili"},
         {"parmesan cheese","parmesan"}, {"parmigiano","parmesan"},
-        {"tomato puree","tomato paste"}, {"philadelphia","cream cheese"}
+        {"tomato puree","tomato paste"}, {"philadelphia","cream cheese"},
+        {"courgette","zucchini"}, {"aubergine","eggplant"}, {"peas","green peas"},
+        {"pea","green peas"}, {"beet","beets"}, {"beetroot","beets"},
+        {"lemons","lemon"}, {"date","dates"}, {"sardine","sardines"},
+        {"mozzarella cheese","mozzarella"}, {"bulgur wheat","bulgur"},
+        {"squash","pumpkin"}, {"cauliflowers","cauliflower"}
 };
 const int NUM_ALIASES = sizeof(ALIASES) / sizeof(ALIASES[0]);

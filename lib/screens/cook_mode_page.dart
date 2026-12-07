@@ -42,6 +42,14 @@ class _CookModePageState extends State<CookModePage> {
   int _servings = 1;
   int _page = 0;
 
+  // Fix for the glitch after the last cooking step (feedback from Iroda Xasanova).
+  // In messy-hands mode the right-hand Next/Back column disappears on the Done
+  // page. Collapsing it while the PageView was still sliding changed the page
+  // width mid-animation, so the page ended up misaligned and then snapped.
+  // Now the layout only changes after the slide has stopped (_settledPage).
+  // Written with AI assistance (Claude).
+  int _settledPage = 0;
+
   // "Messy hands" mode: landscape screen + extra-large touch targets.
   bool _big = false;
   final GlobalKey _pageViewKey = GlobalKey();
@@ -121,6 +129,16 @@ class _CookModePageState extends State<CookModePage> {
       SystemSound.play(SystemSoundType.alert);
       await Future.delayed(const Duration(milliseconds: 450));
     }
+  }
+
+  bool _onPagesScrollEnd(ScrollEndNotification n) {
+    // only the horizontal PageView itself, not scrollables inside a page
+    if (n.depth != 0 || !_pages.hasClients) return false;
+    final settled = (_pages.page ?? _page.toDouble()).round();
+    if (settled != _settledPage && mounted) {
+      setState(() => _settledPage = settled);
+    }
+    return false;
   }
 
   void _go(int page) {
@@ -227,12 +245,14 @@ class _CookModePageState extends State<CookModePage> {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                    right: (_big && _page == _pageCount - 1) ? 24 : 0),
+                    right: (_big && _settledPage == _pageCount - 1) ? 24 : 0),
                 child: Column(
                   children: [
                     _buildTopBar(),
                     Expanded(
-                      child: PageView.builder(
+                      child: NotificationListener<ScrollEndNotification>(
+                        onNotification: _onPagesScrollEnd,
+                        child: PageView.builder(
                         key: _pageViewKey,
                         controller: _pages,
                         itemCount: _pageCount,
@@ -246,6 +266,7 @@ class _CookModePageState extends State<CookModePage> {
                           if (i == _pageCount - 1) return _buildDonePage();
                           return _buildStepPage(i - 1);
                         },
+                      ),
                       ),
                     ),
                     _big ? _buildBottomRowBig() : _buildBottomBar(),
@@ -1418,8 +1439,8 @@ class _CookModePageState extends State<CookModePage> {
   /// tall as the timer band). Hidden on the last page, which has its own buttons.
   /// Keeps a small margin from the right edge, not the big system inset.
   Widget _buildNavColumn() {
-    final last = _page == _pageCount - 1;
-    final onSteps = _page > 0 && !last;
+    final last = _settledPage == _pageCount - 1;
+    final onSteps = _page > 0 && _page != _pageCount - 1;
     final label = _page == 0
         ? 'Start cooking'
         : (_page == _pageCount - 2 ? 'Finish' : 'Next');

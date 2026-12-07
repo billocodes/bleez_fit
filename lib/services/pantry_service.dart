@@ -32,6 +32,7 @@ class PantryCatalog {
       PantryItemDef('Chickpeas', '🧆'),
       PantryItemDef('Lentils', '🍲'),
       PantryItemDef('Cottage cheese', '🧀'),
+      PantryItemDef('Sardines', '🐟'), // added after feedback (AI-assisted)
     ],
     'Grains & Carbs': [
       PantryItemDef('Rice', '🍚'),
@@ -44,6 +45,7 @@ class PantryCatalog {
       PantryItemDef('Noodles', '🍜'),
       PantryItemDef('Quinoa', '🌰'),
       PantryItemDef('Corn', '🌽'),
+      PantryItemDef('Bulgur', '🌾'), // added after feedback (AI-assisted)
     ],
     'Vegetables': [
       PantryItemDef('Broccoli', '🥦'),
@@ -58,6 +60,14 @@ class PantryCatalog {
       PantryItemDef('Avocado', '🥑'),
       PantryItemDef('Lettuce', '🥗'),
       PantryItemDef('Chili', '🌶️'),
+      // Added after classmate feedback (AI-assisted):
+      PantryItemDef('Cabbage', '🥬'),
+      PantryItemDef('Zucchini', '🥒'),
+      PantryItemDef('Eggplant', '🍆'),
+      PantryItemDef('Green peas', '🫛'),
+      PantryItemDef('Cauliflower', '🥦'),
+      PantryItemDef('Pumpkin', '🎃'),
+      PantryItemDef('Beets', '🟣'),
     ],
     'Fruits': [
       PantryItemDef('Banana', '🍌'),
@@ -67,6 +77,8 @@ class PantryCatalog {
       PantryItemDef('Grapes', '🍇'),
       PantryItemDef('Mango', '🥭'),
       PantryItemDef('Pineapple', '🍍'),
+      PantryItemDef('Lemon', '🍋'), // added after feedback (AI-assisted)
+      PantryItemDef('Dates', '🌴'),
     ],
     'Dairy & Eggs': [
       PantryItemDef('Milk', '🥛'),
@@ -76,6 +88,7 @@ class PantryCatalog {
       PantryItemDef('Cream', '🍶'),
       PantryItemDef('Cream cheese', '🥯'),
       PantryItemDef('Parmesan', '🧀'),
+      PantryItemDef('Mozzarella', '🧀'), // added after feedback (AI-assisted)
     ],
     'Fats, Sauces & Extras': [
       PantryItemDef('Olive oil', '🫒'),
