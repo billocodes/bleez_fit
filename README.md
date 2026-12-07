@@ -419,4 +419,4 @@ Taken on the iPhone 18 Pro simulator. The sleep history is demo data.
 - **Edit distance:** the standard Levenshtein dynamic programming algorithm.
 - **AI estimates in the app:** Groq API (`openai/gpt-oss-120b` for text, `qwen/qwen3.8-27b` for photos).
 - **Flutter packages:** listed in [`pubspec.yaml`](pubspec.yaml).
-- **AI tools used while writing the code:** `<list any AI help you used and where, as section 8 of the assignment requires>`.
+- **AI tools used while writing the code:** I used AI agents when I could not connect flutter with c++ and for other minor errors.
