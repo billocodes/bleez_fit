@@ -99,7 +99,7 @@ The full list of packages is in [`pubspec.yaml`](pubspec.yaml).
 ## Project structure
 
 ```
-bleez_calAI/
+bleez_fit/
 ├── lib/                         # Flutter app (Dart)
 │   ├── main.dart                # app start: theme, first screen
 │   ├── root_nav.dart            # bottom tabs, + button menu, app tour
@@ -120,7 +120,7 @@ bleez_calAI/
 │   │   ├── calorie_service.dart         # C++ calorie coach, then AI if needed
 │   │   ├── pantry_service.dart          # C++ pantry matching
 │   │   ├── food_suggestion_engine.dart  # C++ recipe ranking
-│   │   └── gemini_service.dart          # AI requests (optional)
+│   │   └── gemini_service.dart          # AI requests (optional). File name kept from an earlier version; it calls Groq.
 │   ├── native/bleez_native.dart # dart:ffi bridge to the C++ engine
 │   ├── models/, widgets/, theme/
 ├── native/                      # C++17 engine
@@ -164,11 +164,11 @@ flutter doctor
 1. Clone the repository and open its folder:
 
    ```bash
-   git clone <this repository's URL>
+   git clone https://github.com/billocodes/bleez_fit.git
    ```
 
    ```bash
-   cd bleez_calAI
+   cd bleez_fit
    ```
 
 2. Download the packages:
@@ -268,7 +268,7 @@ EXACT|tomatoes|tomatoes|150
 FUZZY|brocoli|broccoli|150
 ```
 
-- `tomato` became `tomatoes` through the alias list.
+- `tomato` is changed to `tomatoes` by the alias list before matching, so the output shows `EXACT` with the name `tomatoes`.
 - `brocoli` (a typo) matched `broccoli` through edit distance.
 - Items typed without grams get a default amount.
 

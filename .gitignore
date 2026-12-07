@@ -58,3 +58,12 @@ ios/build/
 android/.gradle/
 android/local.properties
 native/bleez
+
+# Created when running the C++ console program
+bleez_cli
+bleez_cli.exe
+native/bleez_cli
+native/bleez_cli.exe
+kitchen_profile.txt
+native/kitchen_profile.txt
+native/build/
